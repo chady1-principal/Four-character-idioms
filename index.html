@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘 하루 한자</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Serif KR', serif; background-color: #fdfaf6; }
+        #canvas { touch-action: none; background: #fff; border: 2px dashed #d1d5db; border-radius: 1rem; }
+    </style>
+</head>
+<body class="p-4 flex flex-col items-center min-h-screen">
+
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl p-6 border border-amber-100">
+        <h1 class="text-2xl font-bold text-amber-900 mb-2 text-center">오늘의 사자성어</h1>
+        
+        <div id="card" class="text-center py-6 border-y-2 border-amber-500 my-4">
+            <h2 id="hanja" class="text-5xl font-bold text-amber-950 mb-2">溫故知新</h2>
+            <p id="meaning" class="text-lg text-amber-800">온고지신: 옛것을 익혀 새것을 알다</p>
+        </div>
+
+        <canvas id="canvas" width="350" height="350" class="w-full"></canvas>
+
+        <div class="grid grid-cols-2 gap-2 mt-6">
+            <button onclick="clearCanvas()" class="py-3 bg-amber-100 text-amber-900 rounded-xl font-bold">지우기</button>
+            <button onclick="speakDescription()" class="py-3 bg-amber-600 text-white rounded-xl font-bold">설명 듣기</button>
+        </div>
+        <button onclick="nextHanja()" class="w-full mt-2 py-3 bg-amber-900 text-white rounded-xl font-bold">다음 사자성어 →</button>
+    </div>
+
+    <script>
+        const data = [
+            { hanja: "溫故知新", meaning: "온고지신: 옛것을 익혀 새것을 알다", desc: "온고지신은 논어 위정편에 나오는 말로, 옛것을 연구하고 되새겨 새로운 지식이나 도리를 찾아낸다는 뜻입니다." },
+            { hanja: "十匙一飯", meaning: "십시일반: 열 사람이 한 술씩 보태면 한 사람 먹을 분량이 된다", desc: "여러 사람이 힘을 합치면 한 사람을 돕기는 쉽다는 뜻으로, 작은 정성이 모여 큰 도움이 됨을 이르는 말입니다." },
+            { hanja: "博學多識", meaning: "박학다식: 학식이 넓고 아는 것이 많음", desc: "배움이 넓고 지식이 많다는 뜻입니다. 지적인 성장을 소망하는 사람들에게 중요한 가르침입니다." }
+        ];
+        let currentIndex = 0;
+
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let painting = false;
+
+        function startPosition(e) { painting = true; draw(e); }
+        function finishedPosition() { painting = false; ctx.beginPath(); }
+        function draw(e) {
+            if (!painting) return;
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#451a03';
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        canvas.addEventListener('mousedown', startPosition);
+        canvas.addEventListener('mouseup', finishedPosition);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startPosition(e); });
+        canvas.addEventListener('touchend', finishedPosition);
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); });
+
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        function nextHanja() {
+            currentIndex = (currentIndex + 1) % data.length;
+            document.getElementById('hanja').innerText = data[currentIndex].hanja;
+            document.getElementById('meaning').innerText = data[currentIndex].meaning;
+            clearCanvas();
+        }
+
+        function speakDescription() {
+            const utterance = new SpeechSynthesisUtterance(data[currentIndex].desc);
+            utterance.lang = 'ko-KR';
+            window.speechSynthesis.speak(utterance);
+        }
+    </script>
+</body>
+</html>
